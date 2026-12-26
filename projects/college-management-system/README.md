@@ -13,6 +13,7 @@ Student records kept by hand are slow to search and easy to get wrong.
 
 ## Highlights
 - **Create, read, update, delete and search** student records
+- **Protected admin routes:** student records need a valid token; search stays public
 - **Admin login** with bcrypt password hashing and tokens that expire after 4 hours
 - **Parameterized SQL queries**
 - **Layered backend:** routes, models and database connection kept separate
@@ -53,9 +54,13 @@ flowchart LR
    npm run dev
    ```
 
-## Known limitation
-The student routes do not check the login token on the server yet, so anyone who can reach the API can change records. Do not deploy it as it is.
-**Next step:** protect those routes with the existing `jwt_required` decorator.
+## Access control
+`/search` is public. Every `/students` route requires a valid token, sent as `Authorization: Bearer <token>`.
+
+## Limitations and next steps
+- CORS allows any origin; restrict it before deploying
+- The backend runs with debug on; turn it off before deploying
+- The tests need a running MySQL database and a matching admin account
 
 ---
 

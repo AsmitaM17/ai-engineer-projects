@@ -22,11 +22,13 @@ def search():
 
 # Protected routes - added @jwt_required decorator
 @student_bp.route("/students", methods=["GET"])
+@jwt_required
 def list_students():
     students = get_all_students()
     return jsonify(students), 200
 
 @student_bp.route("/students/<int:id>", methods=["GET"])
+@jwt_required
 def get_student(id):
     student = get_student_by_id(id)
     if not student:
@@ -34,6 +36,7 @@ def get_student(id):
     return jsonify(student), 200
 
 @student_bp.route("/students", methods=["POST"])
+@jwt_required
 def add_student():
     data = request.get_json() or {}
     required = ["name", "stream", "age", "gender", "college", "semester"]
@@ -46,6 +49,7 @@ def add_student():
     return jsonify({"message": "Student created", "id": student_id}), 201
 
 @student_bp.route("/students/<int:id>", methods=["PUT"])
+@jwt_required
 def edit_student(id):
     data = request.get_json() or {}
     success = update_student(id, data)
@@ -55,6 +59,7 @@ def edit_student(id):
     return jsonify({"message": "Student updated"}), 200
 
 @student_bp.route("/students/<int:id>", methods=["DELETE"])
+@jwt_required
 def remove_student(id):
     success = delete_student(id)
     
