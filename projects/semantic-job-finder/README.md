@@ -1,26 +1,31 @@
-# Local Job Search Engine
+<div align="center">
 
-A lightweight Streamlit app that searches job portals from a single local UI, stores results in SQLite, supports lightweight semantic ranking with ChromaDB, and can optionally use Ollama Gemma 2B for local fit notes.
+# Semantic Job Finder
 
-The normal workflow is just:
+**One local search box for job portals and company career pages.**
 
-1. Enter a role or keyword.
-2. Enter a location.
-3. Pick sources such as LinkedIn, Naukri, Indeed, Glassdoor, RemoteOK, or WeWorkRemotely.
-4. Click **Search now**.
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white) ![ChromaDB](https://img.shields.io/badge/ChromaDB-6E56CF?style=for-the-badge)
 
-No manual URL copy-paste is needed for the main job portal search.
+</div>
 
-## Quick Start
+## The problem
+Job seekers repeat the same search on many sites and lose track of what they have seen.
 
-If `.venv` already exists:
+## Highlights
+- **10 source connectors:** LinkedIn, Naukri, Indeed, Glassdoor, RemoteOK, WeWorkRemotely, Python.org, Greenhouse, Lever and generic career pages
+- **Graceful fallback:** when LinkedIn, Naukri, Indeed or Glassdoor block a request, you get a search link to open
+- **Vector ranking:** a small hashing embedder keeps it light on low-memory laptops
+- **Local storage:** results are cached in SQLite
+- **Optional local LLM:** fit notes through Ollama
 
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
+## How it works
+```mermaid
+flowchart LR
+  Q["Role and location"] --> S["Source connectors"] --> DB[("SQLite cache")] --> R["ChromaDB ranking"] --> UI["Results in Streamlit"]
+  S -- "blocked" --> F["Fallback search link"] --> UI
 ```
 
-First-time setup:
-
+## Run it
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -28,38 +33,13 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Optional Local LLM support:
-```powershell
-ollama pull gemma:2b
-ollama serve
-```
+## Limitations and next steps
+- Site layouts change, so some connectors may return only the fallback link
+- Ranking matches shared words rather than meaning
+- Next: a learned embedding model, and tests for each connector
 
-Then enable the Ollama option inside the app.
+Check each site's terms before automating searches.
 
-## Sources
+---
 
-Direct portal sources:
-
-- LinkedIn
-- Naukri
-- Indeed
-- Glassdoor
-- RemoteOK
-- WeWorkRemotely
-- Python.org
-
-Optional company career sources are available in the sidebar expander:
-
-- Greenhouse company boards
-- Lever company boards
-- Generic company career pages
-
-## Notes
-
-- This app uses normal web requests plus BeautifulSoup parsers.
-- LinkedIn, Naukri, Indeed, and Glassdoor often block automated requests or render results with JavaScript. When that happens, the app returns a one-click live search row for that portal instead of failing.
-- SQLite cache lives in `data/jobs.sqlite3`.
-- Chroma data lives in `data/chroma`.
-- Chroma uses a tiny local hashing embedder to keep the app light.
-- Ollama is optional and should stay off unless you want local LLM summaries.
-- Keep source limits modest if your computer is low on RAM/CPU.
+[Back to all projects](../../README.md) · Built by [Asmita Mukherjee](https://github.com/AsmitaM17) · [LinkedIn](https://linkedin.com/in/asmita-mukherjee-job)

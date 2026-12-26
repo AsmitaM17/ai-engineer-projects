@@ -1,86 +1,43 @@
+<div align="center">
+
 # URL RAG Chatbot
 
-This project is a single-page Streamlit chatbot that reads one URL at a time, chunks the web page in memory, stores those chunks in an in-memory ChromaDB vector store, and answers questions with Ollama running `gemma2:2b`.
+**Paste a link. Ask questions. Get answers from that page, with the source passages.**
 
-## What You Are Building
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white) ![ChromaDB](https://img.shields.io/badge/ChromaDB-6E56CF?style=for-the-badge) ![Ollama](https://img.shields.io/badge/Ollama-000000?style=for-the-badge&logo=ollama&logoColor=white)
 
-- UI: Streamlit
-- Vector database: ChromaDB ephemeral memory mode
-- Embeddings: `sentence-transformers/all-MiniLM-L6-v2`
-- LLM engine: Ollama with `gemma2:2b`
-- Input: one web URL
-- Storage: temporary memory only
+</div>
 
-When you close the app, the vector store disappears.
+## The problem
+Long articles and documentation take time to search, and a general chatbot may answer from memory instead of from your page.
 
-## End-to-End Flow
+## Highlights
+- **End-to-end RAG pipeline:** scrape, clean, chunk, embed, retrieve, generate
+- **Grounded answers:** the prompt tells the model to use only the retrieved text
+- **Verifiable:** the retrieved passages are shown under each answer
+- **Runs locally:** no paid model API; page data is kept in memory only
 
-1. You paste a URL.
-2. Python downloads the page HTML.
-3. BeautifulSoup extracts readable text.
-4. The text is split into overlapping chunks.
-5. MiniLM converts each chunk into an embedding vector.
-6. ChromaDB stores those vectors in memory.
-7. You ask a question.
-8. MiniLM embeds your question.
-9. ChromaDB finds the most relevant chunks.
-10. Ollama `gemma2:2b` receives the question plus retrieved chunks.
-11. Streamlit displays the answer.
+## How it works
+```mermaid
+flowchart LR
+  U["Web page URL"] --> E["Extract text"] --> C["Chunks of 900 characters<br/>150 overlap"] --> V["MiniLM embeddings"] --> D[("ChromaDB")]
+  Q["Question"] --> D
+  D -- "top 5 chunks" --> L["Gemma 2B via Ollama"] --> A["Answer and sources"]
+```
 
-## Install Ollama
-
-Download and install Ollama from:
-
-https://ollama.com/download
-
-Then pull the model:
-
+## Run it
 ```powershell
 ollama pull gemma2:2b
-```
-
-Keep Ollama running in the background.
-
-## Create a Python Environment
-
-From this project folder:
-
-```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
 pip install -r requirements.txt
-```
-
-The first install can take a few minutes because `sentence-transformers`, `torch`, and `chromadb` are larger packages.
-
-## Run the App
-
-```powershell
 streamlit run app.py
 ```
 
-Open the local URL Streamlit prints, usually:
+## Limitations and next steps
+- One page at a time; some sites block automated reading
+- Next: measure answer quality with a test question set
 
-```text
-http://localhost:8501
-```
+---
 
-## Good URLs to Test
-
-- Wikipedia articles
-- Blog posts
-- Documentation pages
-- News articles that are not behind a paywall
-
-Some websites block automated reading. If that happens, try another URL.
-
-## Why This Fits an 8 GB RAM Laptop
-
-The app only processes one URL at a time. It does not manage a permanent document database, does not store PDFs, and does not keep old files around. ChromaDB runs in ephemeral memory mode, and `gemma2:2b` is small enough to run locally on modest machines through Ollama.
-
-## Project Files
-
-- `app.py`: complete Streamlit chatbot
-- `requirements.txt`: Python dependencies
-- `README.md`: setup and learning guide
+[Back to all projects](../../README.md) · Built by [Asmita Mukherjee](https://github.com/AsmitaM17) · [LinkedIn](https://linkedin.com/in/asmita-mukherjee-job)
